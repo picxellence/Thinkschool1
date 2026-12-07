@@ -47,4 +47,45 @@ public class OrderServiceTests
 
         Assert.Equal(OrderError.CustomerNotFound, result.Error);
     }
+
+    // Test: validation rejects orders with negative quantity
+    [Fact]
+public async Task Rejects_negative_quantity()
+{
+    var result = await Service(Ada()).CreateAsync(Request([Line(-1, 5)]), CancellationToken.None);
+
+    Assert.Equal(OrderError.Validation, result.Error);
+    Assert.Contains("greater than zero", result.Errors!["items[0].quantity"][0]);
+}
+
+    // Test: SAVE coupon takes 5 off the total
+[Fact]
+public async Task Save_coupon_takes_5_off_total()
+{
+    var request = new CreateOrderRequest(
+        1, [Line(2, 5)],
+        new ShippingAddressRequest("1 Main", null, "Pune", null, "411001", null),
+        0, 0, 0, null, "SAVE", null, null, null);
+
+    var result = await Service(Ada()).CreateAsync(request, CancellationToken.None);
+
+    Assert.Equal(OrderError.None, result.Error);
+    Assert.Equal(2.00m, result.Order!.Total);
+}
+
+// Test: FREESHIP coupon sets shipping to zero
+[Fact]
+public async Task FreeShip_coupon_sets_shipping_to_zero()
+{
+    var request = new CreateOrderRequest(
+        1, [Line(2, 5)],
+        new ShippingAddressRequest("1 Main", null, "Pune", null, "411001", null),
+        0, 0, 4m, null, "FREESHIP", null, null, null);
+
+    var result = await Service(Ada()).CreateAsync(request, CancellationToken.None);
+
+    Assert.Equal(OrderError.None, result.Error);
+    Assert.Equal(0m, result.Order!.Shipping);
+    Assert.Equal(7.00m, result.Order!.Total);
+}
 }
