@@ -8,6 +8,7 @@ public static class ServiceExtensions
         services.AddDbContext<QuoteDbContext>(o =>
             o.UseSqlite(config.GetConnectionString("Quotes") ?? "Data Source=quotes.db"));
         services.AddScoped<IQuoteRepository, QuoteRepository>();
+        services.AddScoped<ICollectionRepository, CollectionRepository>();
         services.AddProblemDetails();
         return services;
     }
