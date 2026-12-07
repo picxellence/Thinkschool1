@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<OrderDbContext>(o => o.UseSqlite("Data Source=orders.db"));
+builder.Services.AddDbContext<OrderDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Orders") ?? "Data Source=orders.db"));
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddProblemDetails();
@@ -23,3 +24,4 @@ using (var scope = app.Services.CreateScope())
 
 app.MapOrderEndpoints();
 app.Run();
+public partial class Program { }
